@@ -12,6 +12,7 @@ import {
   type FieldRow,
 } from "../lib/fieldRows";
 import type { Entry, FieldType, Topic } from "../types";
+import { hasPhotos, layoutForPhotos } from "../lib/photos";
 
 interface Props {
   // Present when editing an existing topic.
@@ -24,9 +25,9 @@ interface Props {
 
 // Create or edit a topic: name, color, and its ordered fields. An existing
 // field's type is locked (its values were stored as that type); remove it and
-// add a new one to change it. Nothing is saved until Save. Tile layout isn't
-// asked here: new topics get the server's default (photo on top) and it's
-// switched on the topic page, which saves it for that topic.
+// add a new one to change it. Nothing is saved until Save. The Photo tick
+// says whether entries take a photo at all; unticked saves the "text" layout.
+// Which photo layout (on top or thumbnail) is switched on the topic page.
 export default function TopicForm({ topic, entries = [], onSaved, onCancel }: Props) {
   const [name, setName] = useState(topic?.name ?? "");
   const [color, setColor] = useState<string>(topic?.color ?? PALETTE_ORDER[0]);
@@ -36,6 +37,7 @@ export default function TopicForm({ topic, entries = [], onSaved, onCancel }: Pr
   // Id of the row whose removal is awaiting confirmation. Tracked by id (not
   // index) so reordering the rows doesn't have to disturb it.
   const [confirming, setConfirming] = useState<number | null>(null);
+  const [photos, setPhotos] = useState(topic ? hasPhotos(topic) : true);
 
   function updateRow(i: number, patch: Partial<FieldRow>) {
     setRows((rs) => rs.map((r, j) => (j === i ? { ...r, ...patch } : r)));
@@ -76,16 +78,18 @@ export default function TopicForm({ topic, entries = [], onSaved, onCancel }: Pr
         alert("Every field needs a label.");
         return;
       }
-      updateTopic(topic.slug, { name, color, fields })
+      const layout = layoutForPhotos(photos, topic.layout);
+      updateTopic(topic.slug, { name, color, fields, ...(layout !== topic.layout ? { layout } : {}) })
         .then(onSaved)
         .catch((err) => alert(err.message || "Error"));
       return;
     }
-    addTopic({ name, color, fields })
+    addTopic({ name, color, layout: layoutForPhotos(photos), fields })
       .then(() => {
         setName("");
         setColor(PALETTE_ORDER[0]);
         setRows([emptyRow()]);
+        setPhotos(true);
         onSaved();
       })
       .catch((err) => alert(err.message || "Error"));
@@ -194,6 +198,13 @@ export default function TopicForm({ topic, entries = [], onSaved, onCancel }: Pr
             </div>
           );
         })}
+        <label className="field-row photo-row">
+          <input type="checkbox" checked={photos} onChange={(e) => setPhotos(e.target.checked)} />
+          <span className="photo-row-label">
+            Photo
+            <span className="photo-row-hint">make each win memorable with a picture?</span>
+          </span>
+        </label>
       </div>
       <button type="button" onClick={() => setRows((rs) => [...rs, emptyRow()])}>
         + Add field

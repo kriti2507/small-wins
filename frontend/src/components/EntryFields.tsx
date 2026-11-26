@@ -1,4 +1,5 @@
 import type { Topic } from "../types";
+import { hasPhotos } from "../lib/photos";
 
 interface Props {
   topic: Topic;
@@ -12,7 +13,9 @@ interface Props {
 }
 
 // Shared field/date/photo inputs for the add and edit forms. Pace fields take
-// "8'35\"" and are parsed to seconds by the caller on save.
+// "8'35\"" and are parsed to seconds by the caller on save. A topic without
+// photos skips the picker; a photo saved before they were turned off still
+// shows, so it can be removed.
 export default function EntryFields({
   topic,
   values,
@@ -23,6 +26,7 @@ export default function EntryFields({
   existingImage,
   onRemoveExisting,
 }: Props) {
+  const photos = hasPhotos(topic);
   return (
     <>
       <div>
@@ -53,11 +57,13 @@ export default function EntryFields({
           </label>
         ))}
       </div>
-      <label>
-        Photo (optional)
-        <input type="file" accept="image/*" onChange={onFile} />
-      </label>
-      {preview ? (
+      {photos && (
+        <label>
+          Photo (optional)
+          <input type="file" accept="image/*" onChange={onFile} />
+        </label>
+      )}
+      {preview && photos ? (
         <div className="photo-preview">
           <img src={preview} alt="preview" />
           <button type="button" onClick={onClearFile}>

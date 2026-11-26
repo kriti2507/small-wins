@@ -59,7 +59,7 @@ describe("createStarters", () => {
       {
         name: "Journal",
         color: "purple",
-        layout: "photo-top",
+        layout: "text",
         fields: [{ label: "Title", type: "text", direction: "none" }],
       },
     ]);
@@ -94,5 +94,13 @@ describe("previewShades", () => {
       expect(shades.some((s) => s === -1)).toBe(true);
       expect(shades.some((s) => s >= 2)).toBe(true);
     });
+  });
+});
+
+describe("starter photos", () => {
+  it("leaves photos off where they add little, on where they're the point", () => {
+    const textOnly = STARTER_TOPICS.filter((t) => t.layout === "text").map((t) => t.name);
+    expect(textOnly).toEqual(["Journal", "Meditation", "Sleep", "Learning", "Gratitude"]);
+    expect(STARTER_TOPICS.find((t) => t.name === "Cooking")!.layout).toBe("photo-top");
   });
 });

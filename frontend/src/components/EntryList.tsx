@@ -17,14 +17,15 @@ interface Props {
 }
 
 // Entries newest-first, rendered as tiles. Layout follows the topic's setting;
-// each tile shows its uploaded photo or a topic-color block with the initial.
+// each tile shows its uploaded photo or a topic-color block with the initial,
+// except in a topic without photos, whose tiles are text only.
 // The whole tile links to the entry; its ⋯ menu sits above that link.
 export default function EntryList({ topic, entries, colorIndex, onDeleted }: Props) {
   const navigate = useNavigate();
   const [confirming, setConfirming] = useState<number | null>(null);
   const [deleting, setDeleting] = useState(false);
   const ordered = [...entries].sort((a, b) => (a.date < b.date ? 1 : -1));
-  const layout = topic.layout === "thumbnail" ? "thumbnail" : "photo-top";
+  const layout = topic.layout === "thumbnail" || topic.layout === "text" ? topic.layout : "photo-top";
   const ramp = rampFor(topic, colorIndex);
   const gradient = `linear-gradient(135deg, ${ramp[1]}, ${ramp[3]})`;
 
@@ -57,6 +58,7 @@ export default function EntryList({ topic, entries, colorIndex, onDeleted }: Pro
                 ]}
               />
             )}
+            {layout !== "text" && (
             <div className="photo" style={{ background: gradient }}>
               <span className="initial">{t.initial}</span>
               {t.image && (
@@ -70,6 +72,7 @@ export default function EntryList({ topic, entries, colorIndex, onDeleted }: Pro
               )}
               <span className="read-cue">Read →</span>
             </div>
+            )}
             <div className="body">
               <h4>
                 {t.heading}

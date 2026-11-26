@@ -61,7 +61,9 @@ COLORS = [
 ]
 
 # Tile layouts a topic can use for its entry list; the first is the default.
-LAYOUTS = ("photo-top", "thumbnail")
+# "text" is a topic without photos: its forms don't offer one and its tiles
+# are text only (photos already on its entries are kept).
+LAYOUTS = ("photo-top", "thumbnail", "text")
 
 ALLOWED_EXT = {"png", "jpg", "jpeg", "gif", "webp"}
 MAX_BODY_BYTES = 1_000_000  # serialized cap; well under the 5 MB request limit

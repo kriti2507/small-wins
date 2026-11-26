@@ -209,7 +209,7 @@ export default function TopicPage() {
         <div className="layout-toggle" role="group" aria-label="Tile layout">
           <button
             type="button"
-            className={(topic.layout ?? "photo-top") !== "thumbnail" ? "active" : ""}
+            className={(topic.layout ?? "photo-top") === "photo-top" ? "active" : ""}
             onClick={() => changeLayout("photo-top")}
           >
             Photo
@@ -220,6 +220,13 @@ export default function TopicPage() {
             onClick={() => changeLayout("thumbnail")}
           >
             Thumbnail
+          </button>
+          <button
+            type="button"
+            className={topic.layout === "text" ? "active" : ""}
+            onClick={() => changeLayout("text")}
+          >
+            Text only
           </button>
         </div>
       </div>

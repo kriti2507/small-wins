@@ -19,12 +19,12 @@ const more = (label: string): FieldPayload => ({ label, type: "number", directio
 
 export const STARTER_TOPICS: StarterTopic[] = [
   { name: "Workout", color: "green", layout: "photo-top", fields: [title, more("Duration (min)")], icon: "🏃", hint: "e.g. a 30 min run" },
-  { name: "Journal", color: "purple", layout: "photo-top", fields: [title], icon: "📓", hint: "a few lines a day" },
+  { name: "Journal", color: "purple", layout: "text", fields: [title], icon: "📓", hint: "a few lines a day" },
   { name: "Reading", color: "blue", layout: "photo-top", fields: [title, more("Pages")], icon: "📚", hint: "pages you read" },
-  { name: "Meditation", color: "teal", layout: "photo-top", fields: [title, more("Minutes")], icon: "🧘", hint: "minutes of calm" },
-  { name: "Sleep", color: "indigo", layout: "photo-top", fields: [title, more("Hours")], icon: "🌙", hint: "hours you slept" },
-  { name: "Learning", color: "amber", layout: "photo-top", fields: [title, more("Minutes")], icon: "💡", hint: "time spent learning" },
-  { name: "Gratitude", color: "rose", layout: "photo-top", fields: [title], icon: "🌷", hint: "one good thing" },
+  { name: "Meditation", color: "teal", layout: "text", fields: [title, more("Minutes")], icon: "🧘", hint: "minutes of calm" },
+  { name: "Sleep", color: "indigo", layout: "text", fields: [title, more("Hours")], icon: "🌙", hint: "hours you slept" },
+  { name: "Learning", color: "amber", layout: "text", fields: [title, more("Minutes")], icon: "💡", hint: "time spent learning" },
+  { name: "Gratitude", color: "rose", layout: "text", fields: [title], icon: "🌷", hint: "one good thing" },
   { name: "Cooking", color: "orange", layout: "photo-top", fields: [title], icon: "🍳", hint: "meals you made" },
   { name: "Walk", color: "lime", layout: "photo-top", fields: [title, more("Steps")], icon: "👣", hint: "steps outside" },
 ];

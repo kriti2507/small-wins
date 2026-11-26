@@ -10,7 +10,8 @@ export interface Field {
   direction: Direction;
 }
 
-export type Layout = "photo-top" | "thumbnail";
+// "text": the topic has no photos (no photo picker, text-only tiles).
+export type Layout = "photo-top" | "thumbnail" | "text";
 
 export interface Topic {
   slug: string;

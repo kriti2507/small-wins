@@ -1033,6 +1033,22 @@ button.danger:hover {
   padding: 0.1rem 2rem 0.1rem 0;
 }
 
+/* Layout C: text only, for a topic without photos. The washi tape still
+   holds it down; the body gets the room the photo had. */
+.tile.text {
+  padding: 14px 12px 8px;
+}
+
+.tile.text .body {
+  /* Right padding keeps the heading clear of the corner ⋯ menu. */
+  padding: 0.35rem 2rem 0.35rem 0.25rem;
+}
+
+.tile.text .corner-menu {
+  top: 10px;
+  right: 10px;
+}
+
 /* Add-entry form */
 .form {
   background: var(--card);
@@ -2211,4 +2227,34 @@ a.back:hover {
     width: min(16rem, 70%);
     margin: 0 auto;
   }
+}
+
+/* The topic form's Photo tick: the last row of the field list. Overrides
+   .form label's stacked column so the box sits beside its words. */
+.form .field-list > .photo-row {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 0.6rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.form .photo-row input {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent);
+}
+
+.photo-row-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+}
+
+.photo-row-hint {
+  font-size: 0.85rem;
+  color: var(--ink-muted);
 }

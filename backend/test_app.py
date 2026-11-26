@@ -545,6 +545,26 @@ def test_set_topic_layout(client):
     assert res.get_json()["layout"] == "thumbnail"
 
 
+def test_topic_without_photos_is_the_text_layout(client):
+    res = client.post("/api/topics", json={"name": "Gratitude", "color": "rose", "layout": "text", "fields": []})
+    assert res.status_code == 201
+    assert res.get_json()["layout"] == "text"
+    # Photos can be turned off and back on for an existing topic.
+    assert client.patch("/api/topics/workout", json={"layout": "text"}).get_json()["layout"] == "text"
+    assert client.patch("/api/topics/workout", json={"layout": "photo-top"}).get_json()["layout"] == "photo-top"
+
+
+def test_turning_photos_off_keeps_existing_photos(client):
+    res = client.post("/api/topics/workout/entries", json={"date": "2026-11-26", "title": "Run", "image": "/api/images/users/1/a.jpg"})
+    entry_id = res.get_json()["id"]
+    client.patch("/api/topics/workout", json={"layout": "text"})
+    assert client.get(f"/api/topics/workout/entries/{entry_id}").get_json()["image"] == "/api/images/users/1/a.jpg"
+
+
+def test_rejects_unknown_layout(client):
+    assert client.patch("/api/topics/workout", json={"layout": "polaroid"}).status_code == 400
+
+
 def test_edit_topic_name_and_color_keeps_the_slug(client):
     entry_id = make_entry(client)
     res = client.patch("/api/topics/workout", json={"name": " Jogs ", "color": "blue"})
