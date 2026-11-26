@@ -247,6 +247,9 @@ against a Supabase URL.
   run any time before the analytics deploy (the live code ignores them) and
   never needs undoing if the code is rolled back. Then deploy. The queries
   are in `backend/analytics.sql`.
+- `007_feedback.sql` — adds the `feedback` table for the in-app Feedback
+  button. Only adds a table, so run it any time before the feedback deploy.
+  Read messages with query 11 in `backend/analytics.sql`.
 
 For any future migration: back up first, run it in the SQL Editor right before
 the matching deploy (old code breaks against a new schema and vice versa), and

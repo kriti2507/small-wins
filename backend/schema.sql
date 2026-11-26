@@ -65,6 +65,16 @@ create table mcp_grants (
   last_used_at  timestamptz
 );
 
+-- Messages from the in-app Feedback button (see POST /api/feedback).
+create table feedback (
+  id         bigserial primary key,
+  user_id    bigint not null references users(id) on delete cascade,
+  message    text   not null,
+  page       text,
+  user_agent text,
+  created_at timestamptz not null default now()
+);
+
 -- RLS on with no policies: Supabase's auto-generated REST API can't read or
 -- write these tables. Flask connects as the table owner, which RLS doesn't
 -- apply to, so the app is unaffected; its per-user filtering is in db.py.
@@ -73,3 +83,4 @@ alter table topics  enable row level security;
 alter table entries enable row level security;
 alter table posts   enable row level security;
 alter table mcp_grants enable row level security;
+alter table feedback enable row level security;

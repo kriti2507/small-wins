@@ -1881,3 +1881,67 @@ a.back:hover {
   font-size: 1.5rem;
   color: var(--ink-muted);
 }
+
+/* Feedback: a small pill in the bottom corner of every signed-in page, with
+   its panel opening above it. */
+.feedback {
+  position: fixed;
+  right: calc(1rem + env(safe-area-inset-right));
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.feedback-trigger {
+  padding: 0.35rem 0.9rem;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  background: var(--card);
+  box-shadow: 0 4px 14px -6px rgba(var(--shadow-tint), 0.35);
+}
+
+.feedback-trigger[aria-expanded="true"] {
+  color: var(--ink);
+  border-color: var(--ink-faint);
+}
+
+.feedback-panel {
+  width: min(320px, calc(100vw - 2rem));
+  padding: 0.9rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 6px 20px -6px rgba(var(--shadow-tint), 0.3);
+}
+
+.feedback-panel label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.9rem;
+}
+
+.feedback-panel textarea {
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  resize: vertical;
+}
+
+.feedback-panel .toolbar {
+  margin: 0.6rem 0 0;
+}
+
+.feedback-thanks {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 1.3rem;
+  color: var(--ink);
+}

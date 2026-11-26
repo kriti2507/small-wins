@@ -4,7 +4,8 @@ import uuid
 from datetime import timedelta
 
 from dotenv import load_dotenv
-from flask import Flask, g, jsonify, redirect, request
+import psycopg
+from flask import Flask, g, jsonify, redirect, request, session
 
 import auth
 import db
@@ -597,6 +598,42 @@ def export_csv():
         "Content-Type": "text/csv; charset=utf-8",
         "Content-Disposition": 'attachment; filename="small-wins.csv"',
     }
+
+
+# --- Feedback ----------------------------------------------------------------
+
+MAX_FEEDBACK_CHARS = 2000
+MAX_FEEDBACK_PAGE_CHARS = 200
+MAX_FEEDBACK_UA_CHARS = 300
+# Per person per day: plenty for real feedback, a stop for a stuck script.
+MAX_FEEDBACK_PER_DAY = 20
+
+
+@app.route("/api/feedback", methods=["POST"])
+@grants.session_required  # the person in the browser, never a connected app
+def send_feedback():
+    """Keep a message from the Feedback button. Read them with query 11 in
+    analytics.sql."""
+    data = request.get_json(silent=True)
+    data = data if isinstance(data, dict) else {}
+    message = data.get("message")
+    if not isinstance(message, str) or not message.strip():
+        return jsonify({"error": "Write a message first."}), 400
+    message = message.strip()
+    if len(message) > MAX_FEEDBACK_CHARS:
+        return jsonify({"error": f"Keep it under {MAX_FEEDBACK_CHARS} characters."}), 400
+    page = data.get("page")
+    page = page[:MAX_FEEDBACK_PAGE_CHARS] if isinstance(page, str) and page else None
+    user_agent = (request.headers.get("User-Agent") or "")[:MAX_FEEDBACK_UA_CHARS] or None
+    if db.count_recent_feedback(g.user_id) >= MAX_FEEDBACK_PER_DAY:
+        return jsonify({"error": "That's a lot of feedback for one day. Thank you! Try again tomorrow."}), 429
+    try:
+        db.save_feedback(g.user_id, message, page, user_agent)
+    except psycopg.errors.ForeignKeyViolation:
+        # A cookie outliving its account (deleted in another tab).
+        session.pop("user_id", None)
+        return jsonify({"error": "Not signed in."}), 401
+    return jsonify({"ok": True}), 201
 
 
 if __name__ == "__main__":

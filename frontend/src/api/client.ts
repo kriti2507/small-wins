@@ -241,3 +241,13 @@ export function logout(): Promise<{ ok: boolean }> {
     readJson<{ ok: boolean }>(r),
   );
 }
+
+/** Send a message from the Feedback button. `page` is the app path it was
+ *  sent from, so a bug report says where it happened. */
+export function sendFeedback(message: string, page: string): Promise<{ ok: boolean }> {
+  return fetch("/api/feedback", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message, page }),
+  }).then((r) => json<{ ok: boolean }>(r));
+}

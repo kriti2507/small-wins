@@ -253,8 +253,26 @@ def mark_tips_seen(user_id, tip_ids):
     return dict(row) if row else None
 
 
+def save_feedback(user_id, message, page, user_agent):
+    get_conn().execute(
+        "insert into feedback (user_id, message, page, user_agent) "
+        "values (%s, %s, %s, %s)",
+        (user_id, message, page, user_agent),
+    )
+
+
+def count_recent_feedback(user_id, hours=24):
+    """How many messages user_id has sent in the last `hours`."""
+    return get_conn().execute(
+        "select count(*) as c from feedback "
+        "where user_id=%s and created_at > now() - make_interval(hours => %s)",
+        (user_id, hours),
+    ).fetchone()["c"]
+
+
 def delete_user(user_id):
-    """Their topics, entries, posts and MCP grants go with it via the FKs'
+    """Their topics, entries, posts, feedback and MCP grants go with it via
+    the FKs'
     on delete cascade. Images in storage are the caller's job."""
     get_conn().execute("delete from users where id=%s", (user_id,))
 

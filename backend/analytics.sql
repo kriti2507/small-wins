@@ -118,3 +118,11 @@ select date_trunc('week', created_at)::date as week,
 from entries
 where created_at >= '2026-10-30'
 group by 1 order by 1 desc;
+
+
+-- 11. Feedback from the in-app button, newest first, with who sent it and
+-- from which page.
+select f.created_at, u.email, f.page, f.message
+from feedback f join users u on u.id = f.user_id
+order by f.created_at desc
+limit 100;

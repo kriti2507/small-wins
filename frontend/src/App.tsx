@@ -6,6 +6,7 @@ import TopicPage from "./pages/TopicPage";
 import EntryPage from "./pages/EntryPage";
 import ConnectedAppsPage from "./pages/ConnectedAppsPage";
 import LoginPage from "./pages/LoginPage";
+import Feedback from "./components/Feedback";
 
 export default function App() {
   return (
@@ -21,6 +22,7 @@ export default function App() {
           <Route path="/apps" element={<RequireAuth><ConnectedAppsPage /></RequireAuth>} />
           <Route path="/login" element={<LoginPage />} />
         </Routes>
+        <Feedback />
       </BrowserRouter>
     </AuthProvider>
   );
