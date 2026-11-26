@@ -8,6 +8,9 @@ import ConfirmRow from "./ConfirmRow";
 import ActionMenu from "./ActionMenu";
 import { buttonColorFor } from "../lib/palette";
 import { deleteTopic } from "../api/client";
+import { isoDate } from "../lib/dates";
+import { loggedOn } from "../lib/tapLog";
+import TapLog from "./TapLog";
 
 interface AspectData {
   topic: Topic;
@@ -42,6 +45,7 @@ export default function AspectGrid({
   const [editing, setEditing] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const today = isoDate(new Date());
 
   // Report busy-ness (editing a tile or confirming its delete) so the
   // onboarding tip can hide itself while one of these is open.
@@ -115,13 +119,21 @@ export default function AspectGrid({
                 onCancel={() => setConfirming(null)}
               />
             ) : (
-              <Link
-                className="btn primary"
-                to={`/topic/${topic.slug}`}
-                style={{ backgroundColor: tint, borderColor: tint }}
-              >
-                Learn more
-              </Link>
+              <div className="aspect-actions">
+                <Link
+                  className="btn primary"
+                  to={`/topic/${topic.slug}`}
+                  style={{ backgroundColor: tint, borderColor: tint }}
+                >
+                  Learn more
+                </Link>
+                <TapLog
+                  topic={topic}
+                  doneToday={loggedOn(entries, today)}
+                  tint={tint}
+                  onChanged={onChanged}
+                />
+              </div>
             )}
           </div>
         );

@@ -401,8 +401,9 @@ def get_entries(slug):
 
 # How a browser entry was made, for analytics, sent as ?via= (the JSON body is
 # keyed by the topic's own fields): the home quick-add bar saving straight
-# away, or from its draft card. Anything else in the browser is 'web'.
-QUICK_ADD_SOURCES = ("quick", "quick-card")
+# away, or from its draft card, or a tile's one-tap "Did it today". Anything
+# else in the browser is 'web'.
+QUICK_ADD_SOURCES = ("quick", "quick-card", "tap")
 
 
 def entry_source():

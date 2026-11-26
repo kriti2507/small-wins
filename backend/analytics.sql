@@ -11,7 +11,8 @@
 --   entries.via          how it was logged: 'web' (the add-entry form),
 --                        'quick' (Home's quick-add bar, saved straight away),
 --                        'quick-card' (quick-add bar, saved from its draft
---                        card), or 'mcp' (a connected app like Claude). Null =
+--                        card), 'tap' (a Home tile's one-tap "Did it
+--                        today"), or 'mcp' (a connected app like Claude). Null =
 --                        logged before tracking. Quick-add entries before
 --                        2026-10-30 are 'web'.
 -- Entries logged before the migration all share its created_at, so ignore
@@ -126,3 +127,14 @@ select f.created_at, u.email, f.page, f.message
 from feedback f join users u on u.id = f.user_id
 order by f.created_at desc
 limit 100;
+-- 12. One-tap "Did it today", per week: how many wins were logged with a
+-- single tap on a Home tile, by how many people, and its share of all
+-- browser logging. Undone taps are deleted, so they don't appear here.
+select date_trunc('week', created_at)::date as week,
+       count(*) filter (where via = 'tap')                 as taps,
+       count(distinct user_id) filter (where via = 'tap')  as people_tapping,
+       round(100.0 * count(*) filter (where via = 'tap')
+             / nullif(count(*) filter (where via in ('web', 'quick', 'quick-card', 'tap')), 0)) as tap_share_of_web_pct
+from entries
+where created_at >= '2026-11-27'
+group by 1 order by 1 desc;

@@ -73,8 +73,9 @@ export function getEntries(slug: string): Promise<Entry[]> {
 }
 
 /** How a browser entry was made, for analytics (entries.via): the quick-add
- *  bar saving straight away, or from its draft card. Omitted = the form. */
-export type EntrySource = "quick" | "quick-card";
+ *  bar saving straight away, or from its draft card, or a Home tile's
+ *  one-tap "Did it today". Omitted = the form. */
+export type EntrySource = "quick" | "quick-card" | "tap";
 
 export function addEntry(
   slug: string,

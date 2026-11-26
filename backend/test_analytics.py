@@ -48,7 +48,7 @@ def test_an_entry_logged_by_a_connected_app_is_marked_mcp(client, test_db):
     assert row["via"] == "mcp"
 
 
-@pytest.mark.parametrize("via", ["quick", "quick-card"])
+@pytest.mark.parametrize("via", ["quick", "quick-card", "tap"])
 def test_a_quick_add_is_marked_by_how_it_was_saved(client, test_db, via):
     slug = make_topic(client)
     res = client.post(f"/api/topics/{slug}/entries?via={via}", json={"date": "2026-01-01"})
