@@ -9,6 +9,8 @@ import QuickAddCard from "./QuickAddCard";
 interface Props {
   topics: Topic[];
   onSaved: () => void;
+  autoFocus?: boolean;
+  placeholder?: string;
 }
 
 // How long "Logged …" (and its Undo) stays after a save.
@@ -30,7 +32,7 @@ interface Logged extends Sent {
 // Home's one-line way to log a win (backend/quick_add.py reads the text).
 // A clear win is saved straight away, with Undo; anything ambiguous opens a
 // draft card to check first. What was typed becomes the post.
-export default function QuickAdd({ topics, onSaved }: Props) {
+export default function QuickAdd({ topics, onSaved, autoFocus, placeholder = "What's your win today?" }: Props) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -161,7 +163,8 @@ export default function QuickAdd({ topics, onSaved }: Props) {
         <input
           type="text"
           aria-label="Log a win"
-          placeholder="What's your win today?"
+          placeholder={placeholder}
+          autoFocus={autoFocus}
           maxLength={MAX_TEXT}
           value={text}
           onChange={(e) => setText(e.target.value)}

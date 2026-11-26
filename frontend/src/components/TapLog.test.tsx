@@ -50,6 +50,12 @@ describe("TapLogView", () => {
     expect(view({ busy: true })).toMatch(/disabled="">…<\/button>/);
   });
 
+  it("can be labelled with the aspect's name instead", () => {
+    expect(view({ named: true })).toMatch(/>Running<\/button>/);
+    expect(view({ named: true, doneToday: true })).toContain("✓ Running");
+    expect(view({ named: true, doneToday: true })).not.toContain("Done today");
+  });
+
   it("shows an error", () => {
     expect(view({ error: "Could not reach the server." })).toContain("Could not reach the server.");
   });

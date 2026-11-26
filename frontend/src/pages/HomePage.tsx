@@ -16,6 +16,11 @@ import TipBubble from "../components/TipBubble";
 import ConnectorUrl from "../components/ConnectorUrl";
 import StarterPicker from "../components/StarterPicker";
 import QuickAdd from "../components/QuickAdd";
+import DailyPrompt from "../components/DailyPrompt";
+import { shouldPrompt, promptedDay, markPrompted } from "../lib/dailyPrompt";
+import { loggedOn } from "../lib/tapLog";
+import { buttonColorFor } from "../lib/palette";
+import { browserStorage } from "../lib/source";
 
 // "YYYY-MM" for the month `delta` months away from `month`.
 function shiftMonth(month: string, delta: number): string {
@@ -42,10 +47,15 @@ export default function HomePage() {
   const avatarRef = useRef<HTMLButtonElement>(null);
   const [gridBusy, setGridBusy] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  // The daily prompt is decided once, on the first load: saving from it
+  // reloads the data, and must not close it before Undo has had its chance.
+  const [prompting, setPrompting] = useState(false);
+  const promptChecked = useRef(false);
+  const today = isoDate(new Date());
   const entryCount = topicsData.reduce((n, d) => n + d.entries.length, 0);
   // Hide the home tips while the add-topic form is open, a tile is being
   // edited/confirming delete, or the account menu is open.
-  const busy = showForm || gridBusy || menuOpen;
+  const busy = showForm || gridBusy || menuOpen || prompting;
   const tip = user ? homeTip(user.tips_seen, topicsData.length, entryCount, busy) : null;
   const skipAll = () => markTipsSeen(ALL_TIPS);
 
@@ -65,6 +75,22 @@ export default function HomePage() {
       ).then((data) => {
         setTopicsData(data);
         setLoaded(true);
+        // A brand-new account has no aspects until it picks its starters;
+        // decide on the load after that, so it opens right away for them.
+        if (!promptChecked.current && data.length > 0) {
+          promptChecked.current = true;
+          const storage = browserStorage();
+          const open = shouldPrompt({
+            topicCount: data.length,
+            loggedToday: data.some((d) => loggedOn(d.entries, today)),
+            promptedDay: promptedDay(storage),
+            today,
+          });
+          if (open) {
+            markPrompted(storage, today);
+            setPrompting(true);
+          }
+        }
       }),
     );
   }
@@ -136,6 +162,18 @@ export default function HomePage() {
             load();
           }}
           onCancel={() => setShowForm(false)}
+        />
+      )}
+
+      {prompting && (
+        <DailyPrompt
+          topics={topicsData.map(({ topic, colorIndex, entries }) => ({
+            topic,
+            tint: buttonColorFor(topic, colorIndex),
+            doneToday: loggedOn(entries, today),
+          }))}
+          onSaved={load}
+          onClose={() => setPrompting(false)}
         />
       )}
 
