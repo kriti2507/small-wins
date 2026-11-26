@@ -17,6 +17,7 @@ import ConnectorUrl from "../components/ConnectorUrl";
 import StarterPicker from "../components/StarterPicker";
 import QuickAdd from "../components/QuickAdd";
 import DailyPrompt from "../components/DailyPrompt";
+import ShareCard from "../components/ShareCard";
 import { shouldPrompt, promptedDay, markPrompted } from "../lib/dailyPrompt";
 import { loggedOn } from "../lib/tapLog";
 import { buttonColorFor } from "../lib/palette";
@@ -50,12 +51,13 @@ export default function HomePage() {
   // The daily prompt is decided once, on the first load: saving from it
   // reloads the data, and must not close it before Undo has had its chance.
   const [prompting, setPrompting] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const promptChecked = useRef(false);
   const today = isoDate(new Date());
   const entryCount = topicsData.reduce((n, d) => n + d.entries.length, 0);
   // Hide the home tips while the add-topic form is open, a tile is being
   // edited/confirming delete, or the account menu is open.
-  const busy = showForm || gridBusy || menuOpen || prompting;
+  const busy = showForm || gridBusy || menuOpen || prompting || sharing;
   const tip = user ? homeTip(user.tips_seen, topicsData.length, entryCount, busy) : null;
   const skipAll = () => markTipsSeen(ALL_TIPS);
 
@@ -139,6 +141,9 @@ export default function HomePage() {
                 Today
               </button>
             )}
+            <button type="button" className="preset capsule-share" onClick={() => setSharing(true)}>
+              Share
+            </button>
           </div>
         </div>
         <div>
@@ -164,6 +169,8 @@ export default function HomePage() {
           onCancel={() => setShowForm(false)}
         />
       )}
+
+      {sharing && <ShareCard topicsData={topicsData} month={month} onClose={() => setSharing(false)} />}
 
       {prompting && (
         <DailyPrompt
